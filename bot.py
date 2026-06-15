@@ -2,7 +2,9 @@ import os
 import sqlite3
 import re
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+MSK = timezone(timedelta(hours=3))
 
 from dotenv import load_dotenv
 from telegram import Update
@@ -263,7 +265,7 @@ async def top_words(update: Update, context: ContextTypes.DEFAULT_TYPE):
     for uid, data in user_words.items():
         top3 = data["counter"].most_common(3)
         if top3:
-            words_str = ", ".join(f"{w}({c})" for w, c in top3)
+            words_str = ", ".join(f"{w}({cnt})" for w, cnt in top3)
             lines.append(f"{data['name']}: {words_str}")
 
     await update.message.reply_text("\n".join(lines))
@@ -290,7 +292,7 @@ async def activity(update: Update, context: ContextTypes.DEFAULT_TYPE):
     weekday_names = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
     for (ts,) in rows:
-        dt = datetime.fromtimestamp(ts)
+        dt = datetime.fromtimestamp(ts, tz=MSK)
         hours[dt.hour] += 1
         weekdays[dt.weekday()] += 1
 
